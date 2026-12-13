@@ -1,0 +1,59 @@
+20:04:16.801Z outstation: listening on TLS port 19998 as uid 1001; allowed client: certs/control-centre.crt; select timeout 10000 ms
+20:06:41.575Z outstation: TCP connection from 10.0.2.2, TLS handshake next
+20:06:41.633Z outstation: TLS warning 24: Warning: CRL not accessible
+20:06:41.723Z outstation: TLS info 16: Info: Session established with cipher suite TLS-RSA-WITH-AES-128-CBC-SHA256
+20:06:41.726Z outstation: connection 10.0.2.2:53248 opened
+20:06:41.731Z outstation: connection 10.0.2.2:53248 activated (STARTDT)
+20:06:41.744Z outstation: interrogation answered: Q1 CLOSED, Q2 OPEN, ES2 CLOSED
+20:06:43.764Z outstation: accepted: SELECT OPEN Q1 from 10.0.2.2:53248; execute within 10000 ms
+20:06:43.765Z outstation: counts: select accepted 1, execute accepted 0; refused: execute without select 0, select timed out 0, interlock 0, selected by another connection 0, invalid 0, device 0; TLS handshakes refused 0
+20:06:43.773Z outstation: accepted: EXECUTE OPEN Q1 from 10.0.2.2:53248 7 ms after its SELECT; Q1 is now OPEN
+20:06:43.774Z outstation: counts: select accepted 1, execute accepted 1; refused: execute without select 0, select timed out 0, interlock 0, selected by another connection 0, invalid 0, device 0; TLS handshakes refused 0
+20:06:51.799Z outstation: refused: EXECUTE OPEN ES2 from 10.0.2.2:53248: no matching SELECT on this connection (negative confirmation, cause 7)
+20:06:51.800Z outstation: counts: select accepted 1, execute accepted 1; refused: execute without select 1, select timed out 0, interlock 0, selected by another connection 0, invalid 0, device 0; TLS handshakes refused 0
+20:06:58.823Z outstation: refused: SELECT CLOSE Q2 from 10.0.2.2:53248: interlock (breakerd: Operation not permitted) (negative confirmation, cause 7)
+20:06:58.824Z outstation: counts: select accepted 1, execute accepted 1; refused: execute without select 1, select timed out 0, interlock 1, selected by another connection 0, invalid 0, device 0; TLS handshakes refused 0
+20:06:59.931Z outstation: connection 10.0.2.2:53248 closed
+20:07:07.013Z outstation: TCP connection from 10.0.2.2, TLS handshake next
+20:07:07.035Z outstation: TLS warning 24: Warning: CRL not accessible
+20:07:07.074Z outstation: TLS info 16: Info: Session established with cipher suite TLS-RSA-WITH-AES-128-CBC-SHA256
+20:07:07.075Z outstation: connection 10.0.2.2:53335 opened
+20:07:07.077Z outstation: connection 10.0.2.2:53335 activated (STARTDT)
+20:07:07.083Z outstation: accepted: SELECT CLOSE Q1 from 10.0.2.2:53335; execute within 10000 ms
+20:07:07.083Z outstation: counts: select accepted 2, execute accepted 1; refused: execute without select 1, select timed out 0, interlock 1, selected by another connection 0, invalid 0, device 0; TLS handshakes refused 0
+20:07:18.115Z outstation: refused: EXECUTE CLOSE Q1 from 10.0.2.2:53335: select timed out after 11031 ms (negative confirmation, cause 7)
+20:07:18.116Z outstation: counts: select accepted 2, execute accepted 1; refused: execute without select 1, select timed out 1, interlock 1, selected by another connection 0, invalid 0, device 0; TLS handshakes refused 0
+20:07:18.127Z outstation: TLS alarm 8: Alarm: handshake failed for unknown reason
+20:07:18.128Z outstation: connection 10.0.2.2:53335 closed
+20:07:25.152Z outstation: TCP connection from 10.0.2.2, TLS handshake next
+20:07:25.172Z outstation: TLS warning 24: Warning: CRL not accessible
+20:07:25.209Z outstation: TLS info 16: Info: Session established with cipher suite TLS-RSA-WITH-AES-128-CBC-SHA256
+20:07:25.212Z outstation: connection 10.0.2.2:53401 opened
+20:07:25.215Z outstation: connection 10.0.2.2:53401 activated (STARTDT)
+20:07:25.219Z outstation: accepted: SELECT CLOSE Q1 from 10.0.2.2:53401; execute within 10000 ms
+20:07:25.220Z outstation: counts: select accepted 3, execute accepted 1; refused: execute without select 1, select timed out 1, interlock 1, selected by another connection 0, invalid 0, device 0; TLS handshakes refused 0
+20:07:25.239Z outstation: TCP connection from 10.0.2.2, TLS handshake next
+20:07:25.250Z outstation: TLS warning 24: Warning: CRL not accessible
+20:07:25.290Z outstation: TLS info 16: Info: Session established with cipher suite TLS-RSA-WITH-AES-128-CBC-SHA256
+20:07:25.292Z outstation: connection 10.0.2.2:53403 opened
+20:07:25.295Z outstation: connection 10.0.2.2:53403 activated (STARTDT)
+20:07:25.300Z outstation: refused: SELECT CLOSE Q1 from 10.0.2.2:53403: selected by another connection (negative confirmation, cause 7)
+20:07:25.300Z outstation: counts: select accepted 3, execute accepted 1; refused: execute without select 1, select timed out 1, interlock 1, selected by another connection 1, invalid 0, device 0; TLS handshakes refused 0
+20:07:25.305Z outstation: refused: EXECUTE CLOSE Q1 from 10.0.2.2:53403: no matching SELECT on this connection (negative confirmation, cause 7)
+20:07:25.306Z outstation: counts: select accepted 3, execute accepted 1; refused: execute without select 2, select timed out 1, interlock 1, selected by another connection 1, invalid 0, device 0; TLS handshakes refused 0
+20:07:25.308Z outstation: TLS alarm 8: Alarm: handshake failed for unknown reason
+20:07:25.309Z outstation: connection 10.0.2.2:53401 closed
+20:07:25.309Z outstation: TLS alarm 8: Alarm: handshake failed for unknown reason
+20:07:25.310Z outstation: connection 10.0.2.2:53403 closed
+20:07:32.330Z outstation: TCP connection from 10.0.2.2, TLS handshake next
+20:07:32.356Z outstation: refused: TLS handshake: the client certificate is missing or invalid (alarm 6)
+20:07:32.357Z outstation: counts: select accepted 3, execute accepted 1; refused: execute without select 2, select timed out 1, interlock 1, selected by another connection 1, invalid 0, device 0; TLS handshakes refused 1
+20:07:32.357Z outstation: TLS alarm 3: Alarm: certificate unavailable
+20:07:39.401Z outstation: TCP connection from 10.0.2.2, TLS handshake next
+20:07:39.414Z outstation: refused: TLS handshake: the client certificate is not on the outstation's list (alarm 13)
+20:07:39.415Z outstation: counts: select accepted 3, execute accepted 1; refused: execute without select 2, select timed out 1, interlock 1, selected by another connection 1, invalid 0, device 0; TLS handshakes refused 2
+20:07:39.417Z outstation: TLS alarm 8: Alarm: handshake failed for unknown reason
+20:07:46.444Z outstation: TCP connection from 10.0.2.2, TLS handshake next
+20:07:46.454Z outstation: refused: TLS handshake: the client certificate is not on the outstation's list (alarm 13)
+20:07:46.455Z outstation: counts: select accepted 3, execute accepted 1; refused: execute without select 2, select timed out 1, interlock 1, selected by another connection 1, invalid 0, device 0; TLS handshakes refused 3
+20:07:46.457Z outstation: TLS alarm 8: Alarm: handshake failed for unknown reason

@@ -51,7 +51,7 @@ Open `http://<target>:4270/` for the single-line view. Target access is set with
 
 Common address 1, TLS port 19998, select timeout 10 s. Interlocks: Q2 may not close while ES2 is closed; ES2 may not close while Q2 is closed.
 
-## Where QNX does the work
+## Evidence of QNX use
 
 | QNX feature | Where | What the demo run shows |
 |---|---|---|
@@ -61,7 +61,7 @@ Common address 1, TLS port 19998, select timeout 10 s. Interlocks: Q2 may not cl
 | Separate processes, separate uids | breakerd attaches its paths as root, then runs as uid 1002; the outstation loads its TLS key as root, then runs as uid 1001 before it opens the breakers; viewd runs as uid 1004 and only reads | `breakerd.log`: `running as uid 1002`; `outstation.log`: `listening on TLS port 19998 as uid 1001`; `viewd.log`: `as uid 1004` |
 | The port on QNX | `patches/`, `scripts/build-qnx.sh` (`make TARGET=QNX`), `outstation/outstation.c` on `liblib60870.a` (`CS104_Slave_createSecure()`, `TLSConfiguration_setAllowOnlyKnownCertificates()`, `TLSConfiguration_setChainValidation()`, `handle_double_command()`, `tls_event()`) | `upstream-tests-on-qnx.txt`: `128 Tests 0 Failures 0 Ignored`; `outstation.log`: every accepted and refused command with its reason |
 
-All logs are in `docs/demo-run/`, from one run on QNX 8.0 under QEMU.
+All logs are in `docs/demo-run/`, from one run on QNX 8.0 under QEMU. The demo video shows a second run of the same flow, filmed live from the view; its logs are in `docs/film-run/`, and its counts are the same.
 
 ## The demo run
 

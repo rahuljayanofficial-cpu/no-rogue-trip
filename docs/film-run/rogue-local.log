@@ -1,0 +1,6 @@
+# as user3 (uid 1003):
+sh: cannot create /dev/breaker/Q2: Permission denied
+exit=1
+# as root:
+exit=1
+sh: cannot create /dev/breaker/Q1: Permission denied
