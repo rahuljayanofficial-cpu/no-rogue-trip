@@ -2,6 +2,8 @@
 
 **lib60870 (IEC 60870-5-104) ported to QNX 8.0, and a substation outstation on QNX that refuses breaker commands that should not run.**
 
+**Video:** https://youtu.be/5rXDliUJIG4
+
 In December 2016 a fifth of Kyiv lost power for about an hour. The malware that ESET later analysed (Industroyer, also called CrashOverride) did not need a bug in the grid protocols: it sent ordinary, valid IEC 101, IEC 104, IEC 61850 and OPC DA commands to take direct control of switches and circuit breakers at a substation ([Wikipedia: Industroyer](https://en.wikipedia.org/wiki/Industroyer); [ESET analysis](https://www.eset.com/blog/en/research/industroyer-biggest-threat-industrial-control-systems-since-stuxnet). In 2017 ESET said that linking the outage to this malware was yet to be confirmed). A substation that obeys every well-formed command is the problem.
 
 This repository does two things:
