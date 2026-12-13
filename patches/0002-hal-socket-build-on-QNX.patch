@@ -1,0 +1,65 @@
+--- a/lib60870-C/src/hal/socket/linux/socket_linux.c	2026-07-15 23:33:51.000000000 +0530
++++ b/lib60870-C/src/hal/socket/linux/socket_linux.c	2026-12-14 00:19:16.805005600 +0530
+@@ -11,10 +11,26 @@
+ #include <arpa/inet.h>
+ #include <errno.h>
+ #include <fcntl.h>
++#if defined(__linux__)
+ #include <linux/version.h>
++#endif
+ #include <netdb.h>
+ #include <netinet/in.h>
+ #include <netinet/tcp.h> /* required for TCP keepalive */
++
++#if defined(__linux__)
++#define HAL_SOCKET_TCP_USER_TIMEOUT (LINUX_VERSION_CODE >= KERNEL_VERSION(2, 6, 37))
++#elif defined(TCP_USER_TIMEOUT)
++#define HAL_SOCKET_TCP_USER_TIMEOUT 1
++#else
++/* QNX Neutrino and other POSIX systems without TCP_USER_TIMEOUT */
++#define HAL_SOCKET_TCP_USER_TIMEOUT 0
++#endif
++
++/* POSIX (RFC 3493) name; Linux also accepts IPV6_ADD_MEMBERSHIP */
++#if !defined(IPV6_ADD_MEMBERSHIP) && defined(IPV6_JOIN_GROUP)
++#define IPV6_ADD_MEMBERSHIP IPV6_JOIN_GROUP
++#endif
+ #include <stdio.h>
+ #include <string.h>
+ #include <sys/select.h>
+@@ -140,7 +156,7 @@
+                 if (sock)
+                 {
+                     self->fds[i].fd = sock->fd;
+-                    self->fds[i].events = POLL_IN;
++                    self->fds[i].events = POLLIN; /* POLL_IN is a siginfo code; equal to POLLIN only on Linux */
+                 }
+             }
+         }
+@@ -307,7 +323,7 @@
+         int optionReuseAddr = 1;
+         setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, (char*)&optionReuseAddr, sizeof(int));
+ 
+-#if LINUX_VERSION_CODE >= KERNEL_VERSION(2, 6, 37)
++#if HAL_SOCKET_TCP_USER_TIMEOUT
+         int tcpUserTimeout = 10000;
+         int result = setsockopt(fd, SOL_TCP, TCP_USER_TIMEOUT, &tcpUserTimeout, sizeof(tcpUserTimeout));
+ 
+@@ -316,7 +332,7 @@
+             if (DEBUG_SOCKET)
+                 printf("SOCKET: failed to set TCP_USER_TIMEOUT\n");
+         }
+-#else
++#elif defined(__linux__)
+ #warning "TCP_USER_TIMEOUT not supported by linux kernel"
+ #endif
+ 
+@@ -452,7 +468,7 @@
+             self->fd = sock;
+             self->connectTimeout = 5000;
+ 
+-#if LINUX_VERSION_CODE >= KERNEL_VERSION(2, 6, 37)
++#if HAL_SOCKET_TCP_USER_TIMEOUT
+             int tcpUserTimeout = 10000;
+             int result = setsockopt(sock, SOL_TCP, TCP_USER_TIMEOUT, &tcpUserTimeout, sizeof(tcpUserTimeout));
+ 

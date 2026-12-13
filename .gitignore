@@ -1,0 +1,23 @@
+node_modules/
+.venv/
+__pycache__/
+.env
+.env.*
+!.env.example
+# upstream sources and everything built from them (fetched by scripts/fetch-upstream.sh)
+third_party/
+build*/
+out/
+*.o
+*.a
+*.exe
+# generated keys and certificates (scripts/make-certs.sh writes them outside the repo)
+*.pem
+*.key
+*.crt
+*.cer
+# VM files and logs
+disk*
+*.ifs
+serial.log
+vm.pid

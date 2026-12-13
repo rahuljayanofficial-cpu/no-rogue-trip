@@ -1,0 +1,34 @@
+--- a/lib60870-C/make/target_system.mk	2026-07-15 23:33:51.000000000 +0530
++++ b/lib60870-C/make/target_system.mk	2026-12-14 00:19:39.253887300 +0530
+@@ -158,6 +158,20 @@
+ AR=$(TOOLCHAIN_PREFIX)ar
+ RANLIB=$(TOOLCHAIN_PREFIX)ranlib
+ 
++# QNX Neutrino 8.0 (SDP 8.0): cross-compile with qcc.
++# Usage: make TARGET=QNX [QNX_ARCH=x86_64|aarch64le], with the SDP environment sourced.
++ifeq ($(TARGET), QNX)
++QNX_ARCH ?= x86_64
++QNX_BINUTILS = nto$(subst le,,$(QNX_ARCH))
++CC = qcc -Vgcc_nto$(QNX_ARCH)
++CPP = q++ -Vgcc_nto$(QNX_ARCH)_cxx
++AR = $(QNX_BINUTILS)-ar
++RANLIB = $(QNX_BINUTILS)-ranlib
++LDLIBS = -lsocket -lm
++DYNLIB_LDFLAGS = -lsocket
++LIB_OBJS_DIR = $(LIB60870_HOME)/build-qnx-$(QNX_ARCH)
++endif
++
+ 
+ ifeq ($(TARGET), WIN32)
+ PROJECT_BINARY_NAME := $(PROJECT_BINARY_NAME).exe
+--- a/lib60870-C/Makefile	2026-07-15 23:33:51.000000000 +0530
++++ b/lib60870-C/Makefile	2026-12-14 00:18:00.183491200 +0530
+@@ -159,7 +159,7 @@
+ 	cd examples; $(MAKE)
+ 	
+ $(TEST_NAME):	$(LIB_OBJS) $(TEST_OBJS)
+-	$(CC) -o $(TEST_NAME) $(LIB_OBJS) $(TEST_OBJS) -lpthread
++	$(CC) -o $(TEST_NAME) $(LIB_OBJS) $(TEST_OBJS) $(LDLIBS)
+ 
+ $(LIB_NAME):	$(LIB_OBJS)
+ 	$(AR) r $(LIB_NAME) $(LIB_OBJS)

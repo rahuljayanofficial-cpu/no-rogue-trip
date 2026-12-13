@@ -1,0 +1,9 @@
+#!/bin/sh
+# Builds lib60870 (with Mbed TLS) and its upstream test runner for QNX 8.0.
+# Needs: scripts/fetch-upstream.sh run first; QNX_SDP set (see scripts/qnx-env.sh).
+set -e
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+. "$ROOT/scripts/qnx-env.sh"
+L="$ROOT/third_party/lib60870-2.4.1/lib60870-C"
+make -C "$L" TARGET=QNX QNX_ARCH="${QNX_ARCH:-x86_64}" WITH_MBEDTLS3=1 MBEDTLS_DIR=dependencies/mbedtls-3.6.6 -j4 lib tests
+ls -l "$L/build-qnx-${QNX_ARCH:-x86_64}/liblib60870.a" "$L/build-qnx-${QNX_ARCH:-x86_64}/tests.exe"
