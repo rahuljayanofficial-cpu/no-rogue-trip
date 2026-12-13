@@ -7,7 +7,7 @@ In December 2016 a fifth of Kyiv lost power for about an hour. The malware that 
 This repository does two things:
 
 1. **The port.** [lib60870](https://github.com/mz-automation/lib60870) v2.4.1, the open-source C library for IEC 60870-5-101/104, builds for QNX 8.0 with the QNX toolchain (`qcc`), together with Mbed TLS. Its own test suite runs on a QNX target. The port is two small patches (below), a QNX make target, and scripts that fetch, patch and build everything from pinned upstream sources.
-2. **The outstation.** A feeder-bay outstation on QNX, built on the port. It talks IEC 104 only over TLS, and only to the control centre that presents the one allowed client certificate. Every breaker is a QNX resource manager (`/dev/breaker/Q1`, `Q2`, `ES2`). A breaker moves only on a select-then-execute command from that connection, within the select timeout, when the interlock table allows it. Any other process on the box, root included, gets `Permission denied` from the device.
+2. **The outstation.** A feeder-bay outstation on QNX, built on the port. It talks IEC 104 only over TLS, and only to the control centre that presents the one allowed client certificate. Every breaker is a QNX resource manager (`/dev/breaker/Q1`, `Q2`, `ES2`). A breaker moves only on a select-then-execute command from that connection, within the select timeout, when the interlock table allows it. Any process running under another uid gets `Permission denied` when it opens a breaker for writing; in the demo run that included a root shell.
 
 Upstream: https://github.com/mz-automation/lib60870 (GPL-3.0). This is a new repository, not a fork: upstream sources are downloaded by `scripts/fetch-upstream.sh` and are never committed here.
 
@@ -50,24 +50,26 @@ Common address 1, TLS port 19998, select timeout 10 s. Interlocks: Q2 may not cl
 The rules are kept in two places:
 
 - `outstation/outstation.c` (lib60870 `CS104_Slave_createSecure`, `TLSConfiguration_setAllowOnlyKnownCertificates`, `TLSConfiguration_setChainValidation`; `handle_double_command()`): select-before-operate per connection, refusals answered with negative activation confirmations, each refusal logged and counted by kind.
-- `breakerd/breakerd.c`, a QNX resource manager (`resmgr_attach`, `iofunc_*`, `ConnectClientInfo`): only the outstation's uid may open a breaker for writing (checked in `b_open()`, so root is refused too); a breaker moves only on `EXECUTE` matching a `SELECT` from the same process within the timeout; the interlock table is applied again (`command()`). breakerd attaches its paths as root, then drops to its own uid. The outstation drops root after loading its TLS key, before it opens the breakers.
+- `breakerd/breakerd.c`, a QNX resource manager (`resmgr_attach`, `iofunc_*`, `ConnectClientInfo`): only the outstation's uid may open a breaker for writing (enforced in `b_open()`, so a root process is refused too); a breaker moves only on `EXECUTE` matching a `SELECT` from the same process within the timeout; the interlock table is applied again (`command()`). breakerd attaches its paths as root, then drops to its own uid. The outstation drops root after loading its TLS key, before it opens the breakers.
 
 ## Results on QNX 8.0 (x86_64, QEMU)
 
-Upstream test suite (`tests/all_tests.c`, 131 tests), run on the target by `scripts/run-tests-on-target.sh`:
+Upstream test suite (`tests/all_tests.c`; the runner as built here has 128 tests), run on the target by `scripts/run-tests-on-target.sh`:
 
 | Mbed TLS | Passed | Failed | Not run |
 |---|---|---|---|
-| 2.28.10 + upstream patch (default) | 106 | 0 | 25: the runner stops with a memory fault in `test_CS104_MasterSlave_TLSCertificateRevokedBeforeReconnect`, so it and the 24 tests after it do not run |
-| 3.6.6 | 85 | 28 (TLS negative-path tests that expect other security event codes) | 18: memory fault in `test_CS104_MasterSlave_TLSConfiguration_setMaxCertificateSize` |
+| 2.28.10 + upstream patch (default) | 106 | 0 | 22: the runner stops with a memory fault in test 107, `test_CS104_MasterSlave_TLSCertificateRevokedBeforeReconnect`, so it and the 21 tests after it do not run |
+| 3.6.6 | 85 | 28 (TLS negative-path tests that expect other security event codes) | 15: memory fault in test 114, `test_CS104_MasterSlave_TLSConfiguration_setMaxCertificateSize` |
+
+With 3.6.6 the 113 results match the test list for Mbed TLS 2 (`all_tests.c` has `#ifdef WITH_MBEDTLS3` variants), so the runner seems to be compiled without `WITH_MBEDTLS3`; that may explain the 28 failures. Not yet confirmed.
 
 Demo run (control centre with c104 on the host, outstation and breakerd on QNX): the allowed control centre opened Q1 with select-then-execute. These were refused: a direct execute on ES2, a select to close Q2 while ES2 was closed, TLS connections with a certificate from the same CA that is not on the list and with a look-alike certificate from another CA, and opening `/dev/breaker/*` for writing as `user3` and as `root` (`Permission denied`).
 
 ## Known issues
 
 - The upstream test runner stops with a memory fault (see above). Not yet investigated.
-- The c104 2.2.1 TLS client fails every handshake with `-0x5D80` (`MBEDTLS_ERR_SSL_CERTIFICATE_VERIFICATION_WITHOUT_HOSTNAME`); lib60870 2.4.1 avoids this by calling `mbedtls_ssl_set_hostname(ssl, NULL)`. `host/requirements.txt` pins c104 2.1.1, which connects.
-- Root on the outstation box can still stop breakerd; it cannot move a breaker through it.
+- The c104 2.2.1 TLS client fails every handshake with Mbed TLS error `-0x5D80` (no hostname set); lib60870 2.4.1 avoids this by calling `mbedtls_ssl_set_hostname(ssl, NULL)`. `host/requirements.txt` pins c104 2.1.1, which connects.
+- breakerd knows the outstation by its uid. Root on the outstation box can still stop breakerd, or start a process under the outstation's uid and command breakers through it. Not closed yet.
 
 ## Licence
 
