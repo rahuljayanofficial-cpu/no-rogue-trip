@@ -1,0 +1,10 @@
+# as user3 (uid 1003):
+sh: cannot create /dev/breaker/Q2: Permission denied
+exit=1
+# as root:
+sh: cannot create /dev/breaker/Q1: Permission denied
+exit=1
+# reads are open to all, as user3:
+Q1 OPEN
+Q2 OPEN
+ES2 CLOSED

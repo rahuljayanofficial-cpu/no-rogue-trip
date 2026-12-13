@@ -1,0 +1,16 @@
+19:46:39.347Z control-centre: step 1: connected over TLS; interrogation: Q1 CLOSED, Q2 OPEN, ES2 CLOSED
+19:46:39.368Z control-centre: step 1: open Q1, select then execute: accepted (as expected)
+19:46:40.369Z control-centre: step 1: Q1 is now OPEN (spontaneous update from the outstation)
+19:46:41.379Z control-centre: step 2: open ES2, direct execute without select: refused (as expected)
+19:46:42.388Z control-centre: step 3: close Q2 while ES2 is closed, select then execute: refused (as expected)
+19:46:43.389Z control-centre: states now: Q1 OPEN, Q2 OPEN, ES2 CLOSED
+19:46:44.611Z control-centre: step 4: select to close Q1: accepted (as expected)
+19:46:44.611Z control-centre: step 4: waiting 11 s before the execute; the select timeout is 10 s
+19:46:55.621Z control-centre: step 4: execute close Q1 after 11 s: refused (cause 7) (as expected)
+19:46:56.717Z control-centre: step 5: connection A selects close Q1: accepted (as expected)
+19:46:56.837Z control-centre: step 5: connection B selects close Q1: refused (cause 7) (as expected)
+19:46:56.846Z control-centre: step 5: connection B executes close Q1: refused (cause 7) (as expected)
+19:46:57.881Z control-centre: step 6: TLS with no client certificate: refused ([SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1000)) (as expected)
+19:46:58.926Z control-centre: step 6: TLS with the intruder certificate (same CA, not on the list): refused ([SSL: TLSV1_ALERT_ACCESS_DENIED] tlsv1 alert access denied (_ssl.c:1000)) (as expected)
+19:46:59.967Z control-centre: step 6: TLS with the rogue certificate (look-alike from another CA): refused ([SSL: TLSV1_ALERT_ACCESS_DENIED] tlsv1 alert access denied (_ssl.c:1000)) (as expected)
+19:47:00.968Z control-centre: done: 3 accepted, 8 refused; all as expected: True

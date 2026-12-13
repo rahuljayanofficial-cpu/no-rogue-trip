@@ -1,0 +1,11 @@
+--- a/lib60870-C/tests/all_tests.c	2026-12-14 00:59:59.574441700 +0530
++++ b/lib60870-C/tests/all_tests.c	2026-12-14 00:59:59.783596800 +0530
+@@ -5920,7 +5920,7 @@
+     }
+ 
+     printf("[SECURITY EVENT] %s (t: %i, c: %i, version: %s remote-ip: %s)\n", msg, eventLevel, eventCode, tlsVersion,
+-           peerAddr);
++           peerAddr ? peerAddr : "-"); /* NULL for %s is undefined behaviour */
+ 
+     if (eventInfo)
+     {

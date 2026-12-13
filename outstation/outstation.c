@@ -62,10 +62,12 @@ static struct bay_point points[] = {
 static struct {
     unsigned long select_accepted, execute_accepted;
     unsigned long refused_no_select, refused_timeout, refused_interlock, refused_other_connection;
-    unsigned long refused_invalid, refused_device, tls_alarms;
+    unsigned long refused_invalid, refused_device, refused_tls;
 } cnt;
 
 static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
+static pthread_mutex_t tls_lock = PTHREAD_MUTEX_INITIALIZER;
+static int tls_pending; /* a TCP connection waits for its TLS handshake */
 static CS104_Slave slave;
 static volatile sig_atomic_t running = 1;
 
@@ -90,9 +92,9 @@ static void say(const char *fmt, ...)
 static void say_counts(void)
 {
     say("counts: select accepted %lu, execute accepted %lu; refused: execute without select %lu, select timed out %lu, "
-        "interlock %lu, selected by another connection %lu, invalid %lu, device %lu; TLS alarms %lu",
+        "interlock %lu, selected by another connection %lu, invalid %lu, device %lu; TLS handshakes refused %lu",
         cnt.select_accepted, cnt.execute_accepted, cnt.refused_no_select, cnt.refused_timeout, cnt.refused_interlock,
-        cnt.refused_other_connection, cnt.refused_invalid, cnt.refused_device, cnt.tls_alarms);
+        cnt.refused_other_connection, cnt.refused_invalid, cnt.refused_device, cnt.refused_tls);
 }
 
 static uint64_t mono_ms(void)
@@ -320,6 +322,9 @@ static bool asdu_handler(void *param, IMasterConnection con, CS101_ASDU asdu)
 static bool connection_request(void *param, const char *ip)
 {
     (void)param;
+    pthread_mutex_lock(&tls_lock);
+    tls_pending = 1;
+    pthread_mutex_unlock(&tls_lock);
     say("TCP connection from %s, TLS handshake next", ip);
     return true;
 }
@@ -331,6 +336,11 @@ static void connection_event(void *param, IMasterConnection con, CS104_PeerConne
     (void)param;
 
     IMasterConnection_getPeerAddress(con, peer, sizeof peer);
+    if (ev == CS104_CON_EVENT_CONNECTION_OPENED) {
+        pthread_mutex_lock(&tls_lock);
+        tls_pending = 0;
+        pthread_mutex_unlock(&tls_lock);
+    }
     say("connection %s %s", peer, (unsigned)ev < 4 ? names[ev] : "?");
     if (ev == CS104_CON_EVENT_CONNECTION_CLOSED) {
         pthread_mutex_lock(&lock);
@@ -343,13 +353,49 @@ static void connection_event(void *param, IMasterConnection con, CS104_PeerConne
     }
 }
 
+/* plain words for the alarms a refused client causes; the code stays in the log */
+static const char *tls_reason(int code, const char *message)
+{
+    switch (code) {
+    case TLS_EVENT_CODE_ALM_CERT_REQUIRED:
+        return "the client sent no certificate";
+    case TLS_EVENT_CODE_ALM_CERT_VALIDATION_FAILED:
+        return "the client certificate is missing or invalid";
+    case TLS_EVENT_CODE_ALM_CERT_NOT_CONFIGURED:
+        return "the client certificate is not on the outstation's list";
+    case TLS_EVENT_CODE_ALM_CERT_NOT_TRUSTED:
+    case TLS_EVENT_CODE_ALM_CA_CERT_NOT_AVAILABLE:
+        return "the client certificate is not from the substation CA";
+    case TLS_EVENT_CODE_ALM_BAD_CERT:
+        return "the client certificate is malformed";
+    case TLS_EVENT_CODE_ALM_CERT_EXPIRED:
+        return "the client certificate has expired";
+    case TLS_EVENT_CODE_ALM_CERT_REVOKED:
+        return "the client certificate is revoked";
+    case TLS_EVENT_CODE_ALM_NO_CIPHER:
+        return "no common cipher suite";
+    case TLS_EVENT_CODE_ALM_HANDSHAKE_FAILED_UNKNOWN_REASON:
+        return "the TLS handshake failed";
+    default:
+        return message;
+    }
+}
+
 static void tls_event(void *param, TLSEventLevel level, int code, const char *message, TLSConnection con)
 {
     (void)param;
     (void)con;
     if (level == TLS_SEC_EVT_INCIDENT) {
-        cnt.tls_alarms++;
-        say("refused: TLS alarm %d: %s", code, message);
+        /* one refusal per failed handshake: its first alarm says why */
+        pthread_mutex_lock(&tls_lock);
+        if (tls_pending) {
+            tls_pending = 0;
+            cnt.refused_tls++;
+            say("refused: TLS handshake: %s (alarm %d)", tls_reason(code, message), code);
+            say_counts();
+        } else
+            say("TLS alarm %d: %s", code, message);
+        pthread_mutex_unlock(&tls_lock);
     } else
         say("TLS %s %d: %s", level == TLS_SEC_EVT_WARNING ? "warning" : "info", code, message);
 }
